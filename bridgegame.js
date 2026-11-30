@@ -263,6 +263,7 @@ function tick() {
     }
     else{
         timer=0;
+        bombs = 0;
     }
     document.getElementById('counter').textContent = (((30-(timer/60)) > 0) ? (30-Math.round(timer/60)) : (circle.y<450 ? 'win' : 'lose'));
     if(circle.y>450) document.getElementById('counter').textContent = 'lose';
@@ -270,15 +271,26 @@ function tick() {
     ctx.fillStyle = "#afa0ff";
     ctx.fillRect(0, 0, 500, 500);
     drawCircle(mouseX, mouseY, 5, "#ff0000");
-    document.getElementById('nodes').textContent = `Nodes:${nodes.length-6}, Broken:${broken}, Mass:${circlemass}, Steps:${steps}`
+    if(destroying) {
+        drawCircle(mouseX, mouseY, 10, "rgba(255, 0, 0, 0.3)");
+        circlemass = 15;
+        document.getElementById('counter').textContent = '';
+        if(circle.y>450) document.getElementById('counter').textContent = 'win';
+    }
+    if(!destroying) {
+        document.getElementById('nodes').textContent = `Nodes:${nodes.length-6}, Broken:${broken}, Mass:${circlemass}, Steps:${steps}`;
+    }
+    else {
+        document.getElementById('nodes').textContent = `Strikes:${bombs}, Broken:${broken}, Mass:${circlemass}, Steps:${steps}`;
+    }
     for(const node2 of nodes) {
-        if(!deleting) {
+        if(!deleting && !destroying) {
             let dist = Math.sqrt((mouseX-node2.x)**2 + (mouseY-node2.y)**2);
             if(dist<=55) {
                 drawConnection({x:mouseX, y:mouseY}, node2);
             }
         }
-        else {
+        else if(!destroying) {
             let dist = Math.sqrt((mouseX-node2.x)**2 + (mouseY-node2.y)**2);
             if(dist<=25) {
                 drawCircle(node2.x, node2.y, 8, "#ff0000");
@@ -286,8 +298,10 @@ function tick() {
         }
     }
     
-    for(let i = 0; i<steps; i++) {    
-        drawCircle(circle.x, circle.y, 50, "#000000");
+    for(let i = 0; i<steps; i++) { 
+        if(!destroying || true)  {
+            drawCircle(circle.x, circle.y, 50, "#000000");
+        }
         if(!frozen) {
             circle.x += circle.vx/steps;
             circle.y += circle.vy/steps;
@@ -299,7 +313,7 @@ function tick() {
             {    if(node.y > 500) {
                     //node.y = 500;
                     //node.vy *= -0.99;
-                    node.vy -= 0.01/steps;
+                    node.vy -= 0.04/steps;
                     node.vx *= 1-(0.03/steps);
                     node.vy *= 1-(0.03/steps);
                 }
@@ -359,10 +373,10 @@ function tick() {
                     node2.vy -= 2*ycomp*change/(1*steps);
                     if(Math.abs(change)>4) {
                         disconnectNodes(node1, node2);
-                        node1.vx *= 0.5;
-                        node2.vx *= 0.5;
-                        node1.vy *= 0.5;
-                        node2.vy *= 0.5;
+                        node1.vx *= 0.9;
+                        node2.vx *= 0.9;
+                        node1.vy *= 0.9;
+                        node2.vy *= 0.9;
                     }}
                     if(node1.anchor || node2.anchor) {
                         node1.vx *= 1-(0.04/steps);
@@ -370,6 +384,9 @@ function tick() {
                         node2.vx *= 1-(0.04/steps);
                         node2.vy *= 1-(0.04/steps);
                     }
+                if(!nodes.includes(node2)) {
+                    disconnectNodes(node1, node2);
+                }
             };
             
         }
@@ -391,6 +408,139 @@ function clearNodes() {
     addNode(410, 400, "#000000", true);
     saveNodes();
     location.reload();
+}
+
+function printNodes() {
+    for(const node of nodes) {
+        for(const connection of node.connected) {
+            disconnectNodes(node, connection);
+        }
+        node.connected.splice(0);
+        node.distance.splice(0);
+    }
+    for(node of nodes) {
+        node.connected.splice(0);
+    }
+    console.log(nodes);
+    for(const node1 of nodes) {
+        for(const node2 of nodes) {
+            if(node1!=node2) {
+                let dist = Math.sqrt((node1.x-node2.x)**2 + (node1.y-node2.y)**2);
+                if(dist<=55) {
+                    //connectNodes(node1, node2);
+                }
+            }
+        }
+    }
+}
+
+function loadPreset1() {
+    console.log("loaded");
+    for(let i = 0; i<preset1.length; i++) {
+        nodes[i] = structuredClone(preset1[i]);
+    }
+    nodes.splice(preset1.length);
+    for(const node of nodes) {
+        for(const connection of node.connected) {
+            disconnectNodes(node, connection);
+        }
+    }
+    for(const node1 of nodes) {
+        for(const node2 of nodes) {
+            if(node1!=node2) {
+                let dist = Math.sqrt((node1.x-node2.x)**2 + (node1.y-node2.y)**2);
+                if(dist<=55) {
+                    connectNodes(node1, node2);
+                }
+            }
+        }
+    }
+    circle.x = 250;
+    circle.y = 100;
+    circle.vx = 0;
+    circle.vy = 0;
+    broken = 0;
+}
+function loadPreset2() {
+    console.log("loaded");
+    for(let i = 0; i<preset2.length; i++) {
+        nodes[i] = structuredClone(preset2[i]);
+    }
+    nodes.splice(preset2.length);
+    for(const node of nodes) {
+        for(const connection of node.connected) {
+            disconnectNodes(node, connection);
+        }
+    }
+    for(const node1 of nodes) {
+        for(const node2 of nodes) {
+            if(node1!=node2) {
+                let dist = Math.sqrt((node1.x-node2.x)**2 + (node1.y-node2.y)**2);
+                if(dist<=55) {
+                    connectNodes(node1, node2);
+                }
+            }
+        }
+    }
+    circle.x = 250;
+    circle.y = 100;
+    circle.vx = 0;
+    circle.vy = 0;
+    broken = 0;
+}
+function loadPreset3() {
+    console.log("loaded");
+    for(let i = 0; i<preset3.length; i++) {
+        nodes[i] = structuredClone(preset3[i]);
+    }
+    nodes.splice(preset3.length);
+    for(const node of nodes) {
+        for(const connection of node.connected) {
+            disconnectNodes(node, connection);
+        }
+    }
+    for(const node1 of nodes) {
+        for(const node2 of nodes) {
+            if(node1!=node2) {
+                let dist = Math.sqrt((node1.x-node2.x)**2 + (node1.y-node2.y)**2);
+                if(dist<=55) {
+                    connectNodes(node1, node2);
+                }
+            }
+        }
+    }
+    circle.x = 250;
+    circle.y = 100;
+    circle.vx = 0;
+    circle.vy = 0;
+    broken = 0;
+}
+function loadPreset4() {
+    console.log("loaded");
+    for(let i = 0; i<preset4.length; i++) {
+        nodes[i] = structuredClone(preset4[i]);
+    }
+    nodes.splice(preset4.length);
+    for(const node of nodes) {
+        for(const connection of node.connected) {
+            disconnectNodes(node, connection);
+        }
+    }
+    for(const node1 of nodes) {
+        for(const node2 of nodes) {
+            if(node1!=node2) {
+                let dist = Math.sqrt((node1.x-node2.x)**2 + (node1.y-node2.y)**2);
+                if(dist<=55) {
+                    connectNodes(node1, node2);
+                }
+            }
+        }
+    }
+    circle.x = 250;
+    circle.y = 100;
+    circle.vx = 0;
+    circle.vy = 0;
+    broken = 0;
 }
 
 function saveNumber(number) {
@@ -439,6 +589,9 @@ function loadNumber(number) {
     }
     saveNodes();
     location.reload();
+}
+function toggleDestroying() {
+    destroying = !destroying;
 }
 document.onkeydown = (event) => {
     if(event.key == "a") {
@@ -502,6 +655,8 @@ const nodescopy = [];
 let deleting = false;
 let mouseX = 0;
 let mouseY = 0;
+let destroying = false;
+let bombs = 0;
 document.onmousemove = (event) => {
     const rect = canvas.getBoundingClientRect();
     mouseX = event.clientX-rect.left;
@@ -509,12 +664,13 @@ document.onmousemove = (event) => {
     
 }
 document.onmousedown = (event) => {
-    if(!frozen) return;
+    
     const rect = canvas.getBoundingClientRect();
     let x = event.clientX-rect.left;
     let y = event.clientY-rect.top;
     if(x>500 || y>500 || x<0 || y<0) return;
-    if(!deleting) {
+    if(!deleting && !destroying) {
+        if(!frozen) return;
         const node1 = addNode(x, y, "#000000");
     
         for(const node2 of nodes) {
@@ -535,7 +691,8 @@ document.onmousedown = (event) => {
             }
         }
     }
-    else {
+    else if(!destroying) {
+        if(!frozen) return;
         for(const node2 of nodes) {
             if(deleting || node1!=node2) {
                 let dist = Math.sqrt((x-node2.x)**2 + (y-node2.y)**2);
@@ -550,6 +707,25 @@ document.onmousedown = (event) => {
             }
         }
     }
+    else {
+        if(false && frozen) return;
+        bombs ++;
+        for(const node2 of nodes) {
+            //console.log('a');
+            let xcomp = (x-node2.x)/(Math.abs(x-node2.x)+Math.abs(y-node2.y));
+            let ycomp = (y-node2.y)/(Math.abs(x-node2.x)+Math.abs(y-node2.y));
+            let dist = Math.max(Math.sqrt((x-node2.x)**2 + (y-node2.y)**2), 20);
+            if(dist == 0) {
+                xcomp = 1;
+                ycomp = 1;
+                dist = 0.1;
+            }
+            node2.vx -= 10000*(xcomp)/dist**2;
+            node2.vy -= 10000*(ycomp)/dist**2;
+        }
+    }
 }
 
 setInterval(tick, 15);
+
+
