@@ -544,6 +544,7 @@ function loadPreset4() {
 }
 
 function saveNumber(number) {
+    if(!confirm(`Are you sure? (This will override your save #${number} with whatever is open right now)`)) return;
     for(const node of nodes) {
         for(const connection of node.connected) {
             disconnectNodes(node, connection);
@@ -563,6 +564,7 @@ function saveNumber(number) {
     location.reload()
 }
 function loadNumber(number) {
+    if(!confirm(`Are you sure? (This will override whatever is on screen with whatever is in save #${number})`)) return;
     if(!JSON.parse(localStorage.getItem(`nodes${number}`))) {
         return;
     }
