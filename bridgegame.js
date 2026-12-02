@@ -41,6 +41,9 @@ function addNode(x, y, color, anchor=false) {
     return node;
 }
 function connectNodes(node1, node2) {
+    if(node1.anchor && node2.anchor) {
+        return;
+    }
     let dist = Math.sqrt((node1.x-node2.x)**2 + (node1.y-node2.y)**2);
     if(!node1.connected.includes(node2) && !node2.connected.includes(node1)) {
         node1.connected.push(node2);
@@ -217,12 +220,7 @@ if(JSON.parse(localStorage.getItem('nodes'))) {
     loadLocal();
 }
 else {
-    addNode(100, 400, "#000000", true);
-    addNode(400, 400, "#000000", true);
-    addNode(110, 400, "#000000", true);
-    addNode(390, 400, "#000000", true);
-    addNode(90, 400, "#000000", true);
-    addNode(410, 400, "#000000", true);
+    clearNodes();
 }
 saveNodes();
 /*
@@ -254,6 +252,7 @@ if(localStorage.getItem('mass')) {
 let broken = 0;
 let first = true;
 let timer = 0;
+let quota = 0;
 function tick() {
     if(first) {
         
@@ -265,6 +264,7 @@ function tick() {
         timer=0;
         bombs = 0;
     }
+    
     document.getElementById('counter').textContent = (((30-(timer/60)) > 0) ? (30-Math.round(timer/60)) : (circle.y<450 ? 'win' : 'lose'));
     if(circle.y>450) document.getElementById('counter').textContent = 'lose';
     first = false;
@@ -277,8 +277,13 @@ function tick() {
         document.getElementById('counter').textContent = '';
         if(circle.y>450) document.getElementById('counter').textContent = 'win';
     }
+    quota = Math.round(7.3*(1.07**(circlemass)));
     if(!destroying) {
-        document.getElementById('nodes').textContent = `Nodes:${nodes.length-6}, Broken:${broken}, Mass:${circlemass}, Steps:${steps}`;
+        document.getElementById('nodes').textContent = `Nodes:${nodes.length-6}, Budget:${quota}, Broken:${broken}, Mass:${circlemass}, Steps:${steps}`;
+        if(nodes[6].anchor) {
+            
+            document.getElementById('nodes').textContent = `Nodes:${nodes.length-12}, Budget:${quota}, Broken:${broken}, Mass:${circlemass}, Steps:${steps}`;
+        }
     }
     else {
         document.getElementById('nodes').textContent = `Strikes:${bombs}, Broken:${broken}, Mass:${circlemass}, Steps:${steps}`;
@@ -400,12 +405,12 @@ function clearNodes() {
     localStorage.removeItem('nodes');
     nodes.splice(0);
     nodesCopy.splice(0);
-    addNode(100, 400, "#000000", true);
-    addNode(400, 400, "#000000", true);
-    addNode(110, 400, "#000000", true);
-    addNode(390, 400, "#000000", true);
-    addNode(90, 400, "#000000", true);
-    addNode(410, 400, "#000000", true);
+    for(let i = 0; i<3; i++) {
+        addNode(90+(i*10), 400, "#000000", true);
+        addNode(390+(i*10), 400, "#000000", true);
+        addNode(110, 410+(i*10), "#000000", true);
+        addNode(390, 410+(i*10), "#000000", true);
+    }
     saveNodes();
     location.reload();
 }
