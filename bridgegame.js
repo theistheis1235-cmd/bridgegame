@@ -550,6 +550,8 @@ function loadPreset4() {
 
 function saveNumber(number) {
     if(!confirm(`Are you sure? (This will override your save #${number} with whatever is open right now)`)) return;
+    frozen = true;
+    loadNodes();
     for(const node of nodes) {
         for(const connection of node.connected) {
             disconnectNodes(node, connection);
@@ -727,8 +729,8 @@ document.onmousedown = (event) => {
                 ycomp = 1;
                 dist = 0.1;
             }
-            node2.vx -= 10000*(xcomp)/dist**2;
-            node2.vy -= 10000*(ycomp)/dist**2;
+            node2.vx -= 4000*(xcomp)/dist**2;
+            node2.vy -= 4000*(ycomp)/dist**2;
         }
     }
 }
