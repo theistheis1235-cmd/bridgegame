@@ -623,7 +623,7 @@ document.onkeydown = (event) => {
     }
     if(event.key == "s") {
         
-        circle.vy += 0.05;
+        circle.vy += 0.5;
     }
     if(event.key == 'c') {
         circle.x = 250;
