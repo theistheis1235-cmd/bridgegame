@@ -668,12 +668,13 @@ document.onkeydown = (event) => {
 }
 let soundsnum = 0;
 function playBreak() {
-    if(soundsnum>0) {
+    if(soundsnum>4) {
         return;
     }
     let thesound = crack.cloneNode();
     thesound.playbackRate = 3;
     thesound.volume = 0.25;
+    thesound.currentTime = 1/10;
     thesound.addEventListener('ended', () => {
         soundsnum-=1;
     });
