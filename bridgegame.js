@@ -385,10 +385,7 @@ function tick() {
                         node1.vy *= 0.9;
                         node2.vy *= 0.9;
                         if(!frozen) {
-                            let thesound = crack.cloneNode();
-                            thesound.playbackRate = 3;
-                            thesound.volume = 0.25;
-                            thesound.play();
+                            playBreak();
                         }
                     }}
                     if(node1.anchor || node2.anchor) {
@@ -669,6 +666,21 @@ document.onkeydown = (event) => {
         localStorage.setItem('mass', circlemass);
     }
 }
+let soundsnum = 0;
+function playBreak() {
+    if(soundsnum>1) {
+        return;
+    }
+    let thesound = crack.cloneNode();
+    thesound.playbackRate = 3;
+    thesound.volume = 0.25;
+    thesound.addEventListener('ended', () => {
+        soundsnum-=1;
+    });
+    soundsnum++;
+    thesound.play();
+}
+
 const nodescopy = [];
 let deleting = false;
 let mouseX = 0;
