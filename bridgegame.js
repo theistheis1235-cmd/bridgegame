@@ -668,7 +668,7 @@ document.onkeydown = (event) => {
 }
 let soundsnum = 0;
 function playBreak() {
-    if(soundsnum>1) {
+    if(soundsnum>0) {
         return;
     }
     let thesound = crack.cloneNode();
