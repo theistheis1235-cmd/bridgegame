@@ -249,6 +249,8 @@ let circlemass = 1;
 if(localStorage.getItem('mass')) {
     circlemass = parseInt(localStorage.getItem('mass'));
 }
+const crack = new Audio('break.wav');
+
 let broken = 0;
 let first = true;
 let timer = 0;
@@ -277,7 +279,7 @@ function tick() {
         document.getElementById('counter').textContent = '';
         if(circle.y>450) document.getElementById('counter').textContent = 'win';
     }
-    quota = Math.round(7.3*(1.07**(circlemass)));
+    quota = Math.round((0.0214*(circlemass**2))+(0.842*circlemass)+3);
     if(!destroying) {
         document.getElementById('nodes').textContent = `Nodes:${nodes.length-6}, Budget:${quota}, Broken:${broken}, Mass:${circlemass}, Steps:${steps}`;
         if(nodes[6].anchor) {
@@ -305,7 +307,7 @@ function tick() {
     
     for(let i = 0; i<steps; i++) { 
         if(!destroying || true)  {
-            drawCircle(circle.x, circle.y, 50, "#000000");
+            drawCircle(circle.x, circle.y, 50, "#202020");
         }
         if(!frozen) {
             circle.x += circle.vx/steps;
@@ -382,6 +384,12 @@ function tick() {
                         node2.vx *= 0.9;
                         node1.vy *= 0.9;
                         node2.vy *= 0.9;
+                        if(!frozen) {
+                            let thesound = crack.cloneNode();
+                            thesound.playbackRate = 3;
+                            thesound.volume = 0.25;
+                            thesound.play();
+                        }
                     }}
                     if(node1.anchor || node2.anchor) {
                         node1.vx *= 1-(0.04/steps);
@@ -391,6 +399,7 @@ function tick() {
                     }
                 if(!nodes.includes(node2)) {
                     disconnectNodes(node1, node2);
+                    
                 }
             };
             
@@ -655,7 +664,7 @@ document.onkeydown = (event) => {
         circlemass -= 1;
         localStorage.setItem('mass', circlemass);
     }
-    if(event.key == 'ArrowRight') {
+    if(event.key == 'ArrowRight' && circlemass < 50) {
         circlemass += 1;
         localStorage.setItem('mass', circlemass);
     }
